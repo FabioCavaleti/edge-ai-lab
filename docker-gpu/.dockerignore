@@ -1,0 +1,22 @@
+.venv
+**/.venv
+
+__pycache__
+**/__pycache__
+*pyc
+
+.pytest_cache
+**/.pytest_cache
+
+# git
+.git
+.gitignore
+
+.ipynb_checkpoints/
+*.ipynb
+
+
+app/.venv
+app/.env
+app/.pytest_cache
+app/**/__pycache__
