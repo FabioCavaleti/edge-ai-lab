@@ -3,9 +3,22 @@ import time
 import numpy as np
 import onnxruntime as ort
 from core.config import settings
+from onnxruntime.capi.onnxruntime_pybind11_state import (
+    EPFail,
+    Fail,
+    InvalidArgument,
+    RuntimeException,
+)
 
 
 class GpuNotAvailable(Exception): ...
+
+
+# Exceptions onnxruntime can raise from Session.run() itself (not the broader set it
+# can raise at model-load time in __init__, which is handled separately there).
+# onnxruntime doesn't expose one common base for these - each inherits directly from
+# Exception - so this has to be an explicit tuple rather than a single class.
+_INFERENCE_FAILURES = (Fail, RuntimeException, EPFail, InvalidArgument)
 
 
 class GpuChecker:
@@ -23,7 +36,14 @@ class GpuChecker:
 
     def check(self):
         t0 = time.perf_counter()
-        self.session.run(None, {"input": self.x})
+        try:
+            self.session.run(None, {"input": self.x})
+        except _INFERENCE_FAILURES as e:
+            # Startup vs. post-startup behave differently on purpose: during warmup()
+            # this still propagates out of lifespan uncaught and crashes the process
+            # (fail-fast, same as before). Post-startup, routes.py catches exactly
+            # this type and turns it into a 503 instead of a bare 500.
+            raise GpuNotAvailable(f"GPU inference failed: {e}") from e
         ms = (time.perf_counter() - t0) * 1000
         return {
             "provider": "CUDAExecutionProvider",
