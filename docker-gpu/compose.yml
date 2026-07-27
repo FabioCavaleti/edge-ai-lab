@@ -1,0 +1,31 @@
+services:
+    jetson-service:
+        build:
+            context: .
+            dockerfile: Dockerfile
+            target: runtime
+        ports:
+            - "8000:8000"
+        runtime: nvidia
+        gpus: all
+        healthcheck:
+            test:
+                [
+                    "CMD",
+                    "python",
+                    "-c",
+                    "import urllib.request; urllib.request.urlopen('http://localhost:8000/gpu', timeout=5)",
+                ]
+            interval: 30s
+            timeout: 5s
+            start_period: 20s
+            retries: 3
+        restart: unless-stopped
+        logging:
+            driver: json-file
+            options:
+                max-size: "10m"
+                max-file: "3"
+
+        environment:
+            NVIDIA_DISABLE_REQUIRE: "1"
