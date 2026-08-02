@@ -15,14 +15,15 @@ async def health():
 @router.get("/system", response_model=schemas.SystemResponse)
 def system_info():
     total, used = system.read_meminfo()
-    cpu_temp, gpu_temp = system.read_thermal_info()
+    temps = system.read_thermal_zones()
     uptime = system.read_uptime()
 
     return schemas.SystemResponse(
         ram_total_mb=total,
         ram_used_mb=used,
-        cpu_temp_c=cpu_temp,
-        gpu_temp_c=gpu_temp,
+        cpu_temp_c=temps["cpu-thermal"],
+        gpu_temp_c=temps["gpu-thermal"],
+        tj_temp_c=temps["tj-thermal"],
         uptime_s=uptime,
     )
 

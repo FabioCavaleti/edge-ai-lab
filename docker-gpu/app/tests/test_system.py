@@ -1,4 +1,4 @@
-from services.system import read_meminfo, read_thermal_info, read_uptime
+from services.system import read_meminfo, read_thermal_zones, read_uptime
 
 
 def test_read_meminfo(tmp_path):
@@ -20,7 +20,7 @@ def test_read_uptime(tmp_path):
     assert uptime == 362981.34
 
 
-def test_read_thermal_info(tmp_path):
+def test_read_thermal_zones(tmp_path):
     zone0 = tmp_path / "thermal_zone0"
     zone0.mkdir()
     (zone0 / "type").write_text("cpu-thermal\n")
@@ -31,38 +31,56 @@ def test_read_thermal_info(tmp_path):
     (zone1 / "type").write_text("gpu-thermal\n")
     (zone1 / "temp").write_text("51700\n")
 
-    cpu_temp, gpu_temp = read_thermal_info(base_path=str(tmp_path))
+    zone2 = tmp_path / "thermal_zone2"
+    zone2.mkdir()
+    (zone2 / "type").write_text("tj-thermal\n")
+    (zone2 / "temp").write_text("48900\n")
 
-    assert cpu_temp == 45.2
-    assert gpu_temp == 51.7
+    temps = read_thermal_zones(base_path=str(tmp_path))
+
+    assert temps == {"cpu-thermal": 45.2, "gpu-thermal": 51.7, "tj-thermal": 48.9}
 
 
-def test_read_thermal_info_ignores_unrelated_zones(tmp_path):
+def test_read_thermal_zones_ignores_unrelated_zones(tmp_path):
     zone0 = tmp_path / "thermal_zone0"
     zone0.mkdir()
     (zone0 / "type").write_text("cpu-thermal\n")
     (zone0 / "temp").write_text("45200\n")
 
-    # cv0/cv1/cv2-style zones: present, but not cpu-thermal/gpu-thermal, so their
-    # temp files should never even be read.
+    # cv0/cv1/cv2-style zones: present, but not in `wanted`, so their temp
+    # files should never even be read.
     zone1 = tmp_path / "thermal_zone1"
     zone1.mkdir()
     (zone1 / "type").write_text("cv0-thermal\n")
 
-    cpu_temp, gpu_temp = read_thermal_info(base_path=str(tmp_path))
+    temps = read_thermal_zones(wanted=("cpu-thermal", "gpu-thermal"), base_path=str(tmp_path))
 
-    assert cpu_temp == 45.2
-    assert gpu_temp is None
+    assert temps == {"cpu-thermal": 45.2, "gpu-thermal": None}
 
 
-def test_read_thermal_info_missing_temp_file(tmp_path):
+def test_read_thermal_zones_missing_temp_file(tmp_path):
     zone0 = tmp_path / "thermal_zone0"
     zone0.mkdir()
     (zone0 / "type").write_text("cpu-thermal\n")
     # no "temp" file written - simulates the real ENODATA case (cv0/cv1/cv2 zones
     # on Jetson have a "type" file but reading "temp" raises OSError).
 
-    cpu_temp, gpu_temp = read_thermal_info(base_path=str(tmp_path))
+    temps = read_thermal_zones(wanted=("cpu-thermal", "gpu-thermal"), base_path=str(tmp_path))
 
-    assert cpu_temp is None
-    assert gpu_temp is None
+    assert temps == {"cpu-thermal": None, "gpu-thermal": None}
+
+
+def test_read_thermal_zones_unreadable_type_file(tmp_path):
+    # zone0 has no "type" file at all - an unreadable/missing type shouldn't
+    # crash the whole read, just get skipped, leaving other zones intact.
+    zone0 = tmp_path / "thermal_zone0"
+    zone0.mkdir()
+
+    zone1 = tmp_path / "thermal_zone1"
+    zone1.mkdir()
+    (zone1 / "type").write_text("gpu-thermal\n")
+    (zone1 / "temp").write_text("51700\n")
+
+    temps = read_thermal_zones(wanted=("cpu-thermal", "gpu-thermal"), base_path=str(tmp_path))
+
+    assert temps == {"cpu-thermal": None, "gpu-thermal": 51.7}
