@@ -47,11 +47,12 @@ class GpuChecker:
         ms = (time.perf_counter() - t0) * 1000
         return {
             "provider": "CUDAExecutionProvider",
-            "op_latency_ms": round(ms, 3),
+            "op_latency_ms": ms,
             "status": "ok",
         }
 
     def close(self):
-        # Note: This isn't the best way to close the gpu, this approach won't returning the cached gpu memory to CUDA instantly
-        # But since we are running it at the end of the application, it isn't a problem because CUDA will reclaims everything after the process exits.
+        # Not the most thorough way to release the GPU: this will not return cached
+        # GPU memory to CUDA instantly. It isn't a problem here because close() runs
+        # at application shutdown, and CUDA reclaims everything when the process exits.
         self.session = None
