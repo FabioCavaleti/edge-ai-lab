@@ -117,9 +117,9 @@ A container is not a full virtual machine. It does not include its own Linux ker
 
 This distinction is especially important on Jetson devices. Docker can run containers by itself, but it does not automatically give those containers access to Jetson-specific hardware resources such as the GPU, CUDA, TensorRT, NVIDIA libraries, and device files.
 
-To give containers access to these resources, we need the NVIDIA container runtime. The NVIDIA container runtime integrates with Docker and allows containers to access the Jetson GPU stack correctly.
+To give containers access to these resources, the NVIDIA container runtime is needed. It integrates with Docker and allows containers to access the Jetson GPU stack correctly.
 
-Docker’s default low-level runtime is usually `runc`. For GPU-enabled containers on Jetson, we configure Docker to use the NVIDIA runtime.
+Docker’s default low-level runtime is usually `runc`. For GPU-enabled containers on Jetson, Docker is configured to use the NVIDIA runtime instead.
 
 ### Install Docker and NVIDIA container support
 
@@ -290,7 +290,7 @@ A lower priority helps keep this SSD-backed swap as a fallback instead of replac
 Only disable `nvzramconfig` if you intentionally want to replace ZRAM with a disk-backed swap strategy. For most lab setups, keeping ZRAM enabled and adding an NVMe swap file is safer.
 
 ## Setting up Tailscale
-- Tailscale is a VPN service that allows you to connect to the Jetson from anywhere. Simple, secure, and easy to use. The free usage is limited, but it is enough for our objective.
+- Tailscale is a VPN service that allows you to connect to the Jetson from anywhere. It is simple, secure, and easy to use. The free tier is limited, but it is enough for this lab.
 - How to set up Tailscale:
 - Run the following command to install Tailscale:
   ```bash
@@ -300,4 +300,4 @@ Only disable `nvzramconfig` if you intentionally want to replace ZRAM with a dis
   ```bash
   sudo tailscale up
   ```
-- You will be prompted to authenticate with your Tailscale account. Once authenticated, you can connect to the Jetson from anywhere. Tailscale even sets up MagicDNS, so you can just connect with `ssh <hostname>`
+- You will be prompted to authenticate with your Tailscale account. Once authenticated, you can connect to the Jetson from anywhere. Tailscale also sets up MagicDNS, so you can connect with `ssh <hostname>`.
