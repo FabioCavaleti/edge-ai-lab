@@ -1,0 +1,11 @@
+# apt packages required on the HOST (not the container) to run `make bench-native`.
+#
+# Not part of a normal JetPack install - the container's base image ships the
+# full CUDA runtime as a complete unit, the host doesn't. See notes.md for the
+# story of finding this out one missing .so at a time.
+#
+# Install:
+#   sudo apt-get update && sudo apt-get install -y $(grep -v '^#' host-requirements.txt)
+
+libcudnn9-cuda-13
+cuda-libraries-13-2
