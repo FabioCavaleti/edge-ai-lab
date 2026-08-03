@@ -39,10 +39,10 @@ class GpuChecker:
         try:
             self.session.run(None, {"input": self.x})
         except _INFERENCE_FAILURES as e:
-            # Startup vs. post-startup behave differently on purpose: during warmup()
-            # this still propagates out of lifespan uncaught and crashes the process
-            # (fail-fast, same as before). Post-startup, routes.py catches exactly
-            # this type and turns it into a 503 instead of a bare 500.
+            # Startup and post-startup behave differently on purpose. During warmup()
+            # this propagates out of lifespan uncaught and crashes the process
+            # (fail-fast). Post-startup, routes.py catches exactly this type and
+            # turns it into a 503 instead of a bare 500.
             raise GpuNotAvailable(f"GPU inference failed: {e}") from e
         ms = (time.perf_counter() - t0) * 1000
         return {

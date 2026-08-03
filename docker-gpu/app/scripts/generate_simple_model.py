@@ -1,4 +1,4 @@
-# Building matmul.onnx simple model for docker-gpu phase
+# Build a simple MatMul ONNX model for the docker-gpu chapter.
 import argparse
 from pathlib import Path
 
@@ -22,7 +22,7 @@ graph = helper.make_graph(
     initializer=[helper.make_tensor("W", TensorProto.FLOAT, W.shape, W.flatten())],
 )
 model = helper.make_model(graph, opset_imports=[helper.make_opsetid("", 17)])
-model.ir_version = 12  # cap for onnxruntime-gpu from ultralytics
+model.ir_version = 12  # Cap for onnxruntime-gpu from Ultralytics.
 onnx.checker.check_model(model)
 onnx.save(model, str(output_path))
 print("saved tiny_matmul.onnx")
