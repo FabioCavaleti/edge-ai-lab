@@ -7,8 +7,7 @@ CSV plus a markdown summary table.
 
 Must run as a module from the app directory so `services` resolves:
 
-    uv run python -m scripts.benchmark --env native --power-mode 25W \\
-        --revision $(git rev-parse --short HEAD)
+    uv run python -m scripts.benchmark --env native --power-mode 25W
 
 --power-mode is not auto-detected: nvpmodel is a host-only binary, not
 present inside the container, so the script can't query it reliably in both
@@ -68,10 +67,10 @@ def detect_l4t_version() -> str | None:
 class TelemetrySampler:
     """Sample device temperature and RAM on a background thread.
 
-    Replaces the external `tegrastats` capture the Makefile used to wrap around
-    each run. Same numbers, but recorded inside the run's own JSON, so a report
-    can never be paired with the wrong trace - which is exactly what went wrong
-    when two same-day runs appended to one log file.
+    Sampling here, rather than from an external tool wrapped around the run,
+    means the telemetry lands in the same JSON as the latencies it describes.
+    A report can never be paired with the wrong trace, and the sampling window
+    is exactly the measured loop rather than an approximation of it.
 
     Reads three small sysfs/procfs files per tick, and ORT releases the GIL
     inside session.run(), so this does not distort the measured loop.
@@ -149,10 +148,10 @@ def run_benchmark(
 def compute_latency_stats(latencies_ms: list[float]) -> dict:
     """Summarize the latency distribution, in milliseconds.
 
-    On p99: at the default 100 iterations numpy interpolates between the two
-    slowest samples, so p99 is effectively the worst observation and moves
-    with a single outlier. Use --iterations 1000 before treating p99 as a
-    meaningful tail figure.
+    On p99: below roughly 1000 iterations numpy interpolates between the two
+    slowest samples, so p99 becomes effectively the worst observation and
+    moves with a single outlier. The 10000-iteration default is well clear of
+    that, but a short --iterations run is not.
     """
     return {
         "p50": float(np.percentile(latencies_ms, 50)),
@@ -194,7 +193,6 @@ def build_report(
             "power_mode": args.power_mode,
             "warmup_iterations": args.warmup,
             "measured_iterations": args.iterations,
-            "revision": args.revision,
             "started_at": started_at.isoformat(),
             "run_id": run_id,
         },
@@ -238,12 +236,6 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("--warmup", type=int, default=100)
     parser.add_argument("--iterations", type=int, default=10000)
-    parser.add_argument(
-        "--revision",
-        required=True,
-        help="Code revision, e.g. $(git rev-parse --short HEAD). Passed in "
-        "because .git is excluded from the Docker build context.",
-    )
     parser.add_argument(
         "--image-tag",
         help="Image this container run came from. Passed in because a "

@@ -8,17 +8,18 @@ IMAGE := docker-gpu
 # letting the container try (and fail) to query it itself.
 POWER_MODE := $(shell nvpmodel -q 2>/dev/null | head -1 | cut -d: -f2 | tr -d ' ')
 
-# `git status --porcelain` rather than `git diff --quiet`: it catches untracked
-# files too, which is the case that actually bit the first result set -
-# benchmark.py itself was untracked when those numbers were recorded.
-REVISION := $(shell R=$$(git rev-parse --short HEAD); \
-	test -z "$$(git status --porcelain -- $(CURDIR))" || R="$$R-dirty"; echo $$R)
-
 # Recursive (=) not simple (:=): evaluated after the `runtime` prerequisite
 # has built, so container runs record the image they actually ran.
 IMAGE_ID = $(shell docker image inspect --format '{{.Id}}' $(IMAGE):runtime 2>/dev/null)
 
 BENCH_REPS ?= 10
+
+# Subdirectory of results/ that a sweep writes into. Override it to keep a new
+# session out of an existing one, e.g.
+#   make bench-sweep BENCH_REPS=25 RAW_SUBDIR=raw-reversed
+# summarize.py aggregates everything in one directory, so two sessions sharing
+# a directory get silently blended together.
+RAW_SUBDIR ?= raw
 
 .PHONY: runtime dev all test up verify bench-native bench-container bench-sweep clean
 
@@ -52,7 +53,7 @@ verify: runtime
 bench-native:
 	cd app && uv run python -m scripts.benchmark \
 		--env native --power-mode $(POWER_MODE) \
-		--revision $(REVISION) --output-dir ../results/raw
+		--output-dir ../results/$(RAW_SUBDIR)
 
 bench-container: runtime
 	docker run --rm --gpus all -e NVIDIA_DISABLE_REQUIRE=1 \
@@ -60,8 +61,8 @@ bench-container: runtime
 		-v $(CURDIR)/results:/results \
 		--entrypoint python $(IMAGE):runtime -m scripts.benchmark \
 		--env container --power-mode $(POWER_MODE) \
-		--revision $(REVISION) --image-tag $(IMAGE):runtime \
-		--image-id $(IMAGE_ID) --output-dir /results/raw
+		--image-tag $(IMAGE):runtime \
+		--image-id $(IMAGE_ID) --output-dir /results/$(RAW_SUBDIR)
 
 # Interleaves native and container runs at the CURRENTLY ACTIVE power mode -
 # alternating rather than running all-native-then-all-container so thermal
@@ -70,7 +71,7 @@ bench-container: runtime
 # Does not change the power mode: set it with `sudo nvpmodel -m <id>` first,
 # confirm with `nvpmodel -q`, then run this once per mode.
 bench-sweep: runtime
-	@echo "sweep: $(BENCH_REPS) reps/env at power mode $(POWER_MODE), revision $(REVISION)"
+	@echo "sweep: $(BENCH_REPS) reps/env at power mode $(POWER_MODE) -> results/$(RAW_SUBDIR)"
 	@for i in $$(seq 1 $(BENCH_REPS)); do \
 		echo "--- rep $$i/$(BENCH_REPS) ---"; \
 		$(MAKE) bench-native || exit 1; \

@@ -7,24 +7,28 @@ in the root Jupyter/analysis environment instead.
 Run from the repository root:
 
     uv run python docker-gpu/scripts/summarize.py
+
+One directory in, one CSV out. A second benchmark session goes in its own
+directory and gets its own CSV, so two sessions are never blended:
+
+    uv run python docker-gpu/scripts/summarize.py --raw-subdir raw-reversed
 """
 
+import argparse
 import json
 from pathlib import Path
 
 import pandas as pd
 
 RESULTS_DIR = Path(__file__).resolve().parent.parent / "results"
-RAW_DIR = RESULTS_DIR / "raw"
 
 # Renamed from the JSON's nested meta_*/latency_ms_*/telemetry_* dotted names
-# (via json_normalize) to the flat CSV columns described in the plan.
+# (via json_normalize) to flat, readable CSV column names.
 COLUMN_RENAME = {
     "meta_run_id": "run_id",
     "meta_started_at": "timestamp_utc",
     "meta_env": "env",
     "meta_power_mode": "power_mode",
-    "meta_revision": "revision",
     "meta_image_id": "image_id",
     "meta_device": "device",
     "meta_l4t_version": "l4t_version",
@@ -78,10 +82,24 @@ def build_summary_table(df: pd.DataFrame) -> pd.DataFrame:
     return summary.round(3)
 
 
-def main() -> None:
-    df = load_reports(RAW_DIR)
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--raw-subdir",
+        default="raw",
+        help="Directory under results/ holding the JSON reports (default: raw). "
+        "The CSV is named after it: raw -> summary.csv, "
+        "raw-reversed -> summary-reversed.csv.",
+    )
+    return parser.parse_args()
 
-    csv_path = RESULTS_DIR / "summary.csv"
+
+def main() -> None:
+    args = parse_args()
+    df = load_reports(RESULTS_DIR / args.raw_subdir)
+
+    stem = "summary" if args.raw_subdir == "raw" else args.raw_subdir.replace("raw", "summary")
+    csv_path = RESULTS_DIR / f"{stem}.csv"
     df.to_csv(csv_path, index=False)
     print(f"wrote {csv_path} ({len(df)} rows)")
 
