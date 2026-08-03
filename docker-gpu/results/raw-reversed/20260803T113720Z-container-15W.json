@@ -1,0 +1,35 @@
+{
+  "meta": {
+    "env": "container",
+    "device": null,
+    "l4t_version": "R39.2.0",
+    "image_tag": "docker-gpu:runtime",
+    "image_id": "sha256:2efbfbfcf78346a5d5bf6e48a32da555256cac5edbe526443406d670b992a5c1",
+    "ort_version": "1.24.0",
+    "python_version": "3.12.3",
+    "power_mode": "15W",
+    "warmup_iterations": 100,
+    "measured_iterations": 10000,
+    "revision": "a5d7480-dirty",
+    "started_at": "2026-08-03T11:37:20.811787+00:00",
+    "run_id": "20260803T113720Z-container-15W"
+  },
+  "latency_ms": {
+    "p50": 0.322,
+    "p95": 0.428,
+    "p99": 1.123,
+    "mean": 0.346,
+    "min": 0.262,
+    "max": 3.878
+  },
+  "throughput_ops_per_sec": 2857.659,
+  "telemetry": {
+    "samples": 15,
+    "interval_s": 0.25,
+    "cpu_temp_peak_c": 48.718,
+    "gpu_temp_peak_c": 47.281,
+    "tj_temp_peak_c": 48.781,
+    "ram_used_peak_mb": 3339.0,
+    "ram_total_mb": 7546.0
+  }
+}
