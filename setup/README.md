@@ -6,7 +6,7 @@ Turning a fresh Jetson Orin Nano into a reproducible base for every later chapte
 
 ## Why it matters for Edge AI
 
-Every later chapter in this repo assumes a working Docker + NVIDIA runtime stack and a device you can actually reach, monitor, and recover. Getting that foundation right — and writing down exactly how, not just that it works — is what makes later chapters reproducible by someone else instead of "worked on my machine."
+Every later chapter assumes a working Docker + NVIDIA runtime stack, and a device you can reach, monitor, and recover. So I wrote down exactly how I got there, not just that it works. That's the difference between a chapter someone else can reproduce and one that only worked on my machine.
 
 ## How to use this chapter
 
@@ -26,12 +26,12 @@ Expect it to report: Docker installed and active, `Default Runtime: nvidia`, swa
 
 ## What can go wrong
 
-- NVMe not detected during flashing — see the hardware section in `notes.md` for what actually fixed it here.
-- `nvidia-ctk runtime configure` silently not taking effect until Docker is fully restarted, not just reloaded.
-- Switching to headless mode before confirming SSH access works — this can close your only session with no GUI left to recover it from.
-- Jetson devices may already have ZRAM-based swap active; adding an NVMe swap file on top is meant as an additional safety net, not a replacement.
+- NVMe not detected during flashing. The hardware section in `notes.md` has what fixed it for me.
+- `nvidia-ctk runtime configure` not taking effect until Docker is fully restarted, not just reloaded.
+- Switching to headless mode before confirming SSH works. This can close your only session, with no GUI left to recover from.
+- Jetson devices may already have ZRAM swap active. An NVMe swap file on top is an extra safety net, not a replacement.
 
 ## Trade-offs
 
-- Flashing through NVIDIA SDK Manager (used here) is more straightforward than flashing from WSL, but it's a Windows-host-adjacent workflow — native Linux flashing is more common elsewhere in the Jetson community.
-- SSD-backed swap is a safety net against OOM crashes, not a performance optimization. Heavy swapping during inference is a sign to reduce memory pressure, not something swap fixes.
+- I flashed through NVIDIA SDK Manager, which is more straightforward than flashing from WSL. It is a Windows-adjacent workflow though, and native Linux flashing is more common in the Jetson community.
+- SSD-backed swap is a safety net against OOM crashes, not a performance optimization. Heavy swapping during inference means you should reduce memory pressure. Swap doesn't fix it.
