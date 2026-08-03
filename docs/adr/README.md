@@ -9,7 +9,8 @@ Code shows what was built, but not why. ADRs freeze the reasoning behind the cod
 ## The rules
 
 - One decision per file, numbered sequentially.
-- ADRs are immutable once accepted. If a decision is changed, a new ADR should be created.
+- The decision itself is immutable once accepted. If a decision is reversed or replaced, write a new ADR.
+- Factual corrections are allowed in place, as a dated note marking what was wrong and what replaced it. Getting a mechanism wrong and later learning better is not a new decision, and hiding the correction would make the record less useful, not more.
 - Preferably written at decision time.
 - Only decisions that are hard to reverse should earn an ADR. If everything is an ADR, nothing is.
 - Every ADR should discuss the consequences, trade-offs, and downsides, not only the benefits.
