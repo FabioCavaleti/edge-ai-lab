@@ -1,0 +1,35 @@
+{
+  "meta": {
+    "env": "native",
+    "device": "NVIDIA Jetson Orin Nano Engineering Reference Developer Kit Super",
+    "l4t_version": "R39.2.0",
+    "image_tag": null,
+    "image_id": null,
+    "ort_version": "1.24.0",
+    "python_version": "3.12.3",
+    "power_mode": "MAXN_SUPER",
+    "warmup_iterations": 100,
+    "measured_iterations": 10000,
+    "revision": "855a22d-dirty",
+    "started_at": "2026-08-02T12:49:24.762405+00:00",
+    "run_id": "20260802T124924Z-native-MAXN_SUPER"
+  },
+  "latency_ms": {
+    "p50": 0.338,
+    "p95": 0.929,
+    "p99": 1.019,
+    "mean": 0.38,
+    "min": 0.297,
+    "max": 1.621
+  },
+  "throughput_ops_per_sec": 2609.019,
+  "telemetry": {
+    "samples": 16,
+    "interval_s": 0.25,
+    "cpu_temp_peak_c": 49.031,
+    "gpu_temp_peak_c": 48.031,
+    "tj_temp_peak_c": 49.375,
+    "ram_used_peak_mb": 2607.0,
+    "ram_total_mb": 7546.0
+  }
+}
